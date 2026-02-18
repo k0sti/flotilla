@@ -52,6 +52,10 @@ import {
   getSpaceUrlsFromGroupList,
   getSpaceRoomsFromGroupList,
   makeCommentFilter,
+  TASK_DEFINITION,
+  AGENT_STATE,
+  AGENT_CONFIG,
+  TASK_RUN_STATE,
 } from "@app/core/state"
 import {hasBlossomSupport} from "@app/core/commands"
 
@@ -265,6 +269,13 @@ const syncSpace = (url: string) => {
     url,
     signal: controller.signal,
     filters: [{kinds: REACTION_KINDS, limit: 0}],
+  })
+
+  // Snowclaw: subscribe to agent/task events
+  pullAndListen({
+    url,
+    signal: controller.signal,
+    filters: [{kinds: [TASK_DEFINITION, AGENT_STATE, AGENT_CONFIG, TASK_RUN_STATE]}],
   })
 
   return () => controller.abort()
