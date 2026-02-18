@@ -3,6 +3,8 @@
   import {goto} from "$app/navigation"
   import {splitAt} from "@welshman/lib"
   import {userProfile, shouldUnwrap} from "@welshman/app"
+  import ChecklistMinimalistic from "@assets/icons/checklist-minimalistic.svg?dataurl"
+  import Tuning from "@assets/icons/tuning-2.svg?dataurl"
   import Widget from "@assets/icons/widget.svg?dataurl"
   import Compass from "@assets/icons/compass.svg?dataurl"
   import Letter from "@assets/icons/letter.svg?dataurl"
@@ -88,6 +90,12 @@
         {:else}
           <ImageIcon alt="Settings" src={UserRounded} class="rounded-full" size={8} />
         {/if}
+      </PrimaryNavItem>
+      <PrimaryNavItem title="Tasks" href="/tasks" prefix="/tasks" class="tooltip-right">
+        <ImageIcon alt="Tasks" src={ChecklistMinimalistic} size={8} />
+      </PrimaryNavItem>
+      <PrimaryNavItem title="Agent Config" href="/config" prefix="/config" class="tooltip-right">
+        <ImageIcon alt="Agent Config" src={Tuning} size={8} />
       </PrimaryNavItem>
       <PrimaryNavItem
         title="Messages"
