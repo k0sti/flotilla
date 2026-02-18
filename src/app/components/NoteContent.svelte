@@ -6,6 +6,9 @@
   import NoteContentClassified from "@app/components/NoteContentClassified.svelte"
   import NoteContentGoal from "@app/components/NoteContentGoal.svelte"
   import Content from "@app/components/Content.svelte"
+  import ActionCard from "@app/components/snowclaw/ActionCard.svelte"
+  import TaskCard from "@app/components/snowclaw/TaskCard.svelte"
+  import {AGENT_ACTION, TASK_DEFINITION} from "@app/core/state"
 
   const props: ComponentProps<typeof Content> = $props()
 </script>
@@ -19,6 +22,10 @@
     <NoteContentClassified {...props} />
   {:else if props.event.kind === ZAP_GOAL}
     <NoteContentGoal {...props} />
+  {:else if props.event.kind === AGENT_ACTION}
+    <ActionCard event={props.event} />
+  {:else if props.event.kind === TASK_DEFINITION}
+    <TaskCard event={props.event} />
   {:else}
     <Content {...props} />
   {/if}

@@ -34,6 +34,7 @@
     notificationState,
   } from "@app/core/state"
   import {syncApplicationData} from "@app/core/sync"
+  import {initAgentDetection} from "@app/snowclaw/agents"
   import * as commands from "@app/core/commands"
   import * as requests from "@app/core/requests"
   import * as appState from "@app/core/state"
@@ -141,6 +142,7 @@
 
     // History, navigation, application data
     unsubscribers.push(setupHistory(), setupAnalytics(), syncApplicationData())
+    initAgentDetection()
 
     // Initialize keyboard state tracking
     unsubscribers.push(syncKeyboard())

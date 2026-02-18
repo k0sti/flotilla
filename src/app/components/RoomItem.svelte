@@ -27,6 +27,8 @@
   import RoomItemMenuButton from "@app/components/RoomItemMenuButton.svelte"
   import RoomItemMenuMobile from "@app/components/RoomItemMenuMobile.svelte"
   import RoomItemContent from "@app/components/RoomItemContent.svelte"
+  import AgentBadge from "@app/components/snowclaw/AgentBadge.svelte"
+  import {agentPubkeySet} from "@app/snowclaw/agents"
   import {colors, ENABLE_ZAPS, deriveEventsForUrl} from "@app/core/state"
   import {publishDelete, publishReaction, canEnforceNip70} from "@app/core/commands"
   import {getRoomItemPath} from "@app/util/routes"
@@ -95,6 +97,9 @@
           <Button onclick={openProfile} class="text-sm font-bold" style="color: {colorValue}">
             {$profileDisplay}
           </Button>
+          {#if $agentPubkeySet.has(event.pubkey)}
+            <AgentBadge />
+          {/if}
           <span class="text-xs opacity-50">
             {#if formatTimestampAsDate(event.created_at) === today}
               Today

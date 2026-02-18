@@ -33,6 +33,10 @@
   import RoomItem from "@app/components/RoomItem.svelte"
   import RoomItemAddMember from "@src/app/components/RoomItemAddMember.svelte"
   import RoomItemRemoveMember from "@src/app/components/RoomItemRemoveMember.svelte"
+  import StatusChange from "@app/components/snowclaw/StatusChange.svelte"
+  import AgentState from "@app/components/snowclaw/AgentState.svelte"
+  import ConfigChange from "@app/components/snowclaw/ConfigChange.svelte"
+  import {TASK_STATUS_KINDS, AGENT_STATE, AGENT_CONFIG} from "@app/core/state"
   import RoomCompose from "@app/components/RoomCompose.svelte"
   import RoomComposeEdit from "@src/app/components/RoomComposeEdit.svelte"
   import RoomComposeParent from "@app/components/RoomComposeParent.svelte"
@@ -242,7 +246,13 @@
           showPubkey:
             previousPubkey !== event.pubkey ||
             event.created_at - previousCreatedAt > int(3, MINUTE) ||
-            [ROOM_ADD_MEMBER, ROOM_REMOVE_MEMBER].includes(previousKind!),
+            [
+              ROOM_ADD_MEMBER,
+              ROOM_REMOVE_MEMBER,
+              ...TASK_STATUS_KINDS,
+              AGENT_STATE,
+              AGENT_CONFIG,
+            ].includes(previousKind!),
         })
 
         previousDate = date
@@ -266,7 +276,12 @@
     const feed = makeFeed({
       url,
       element: element!,
-      filters: [{kinds: [...MESSAGE_KINDS, ROOM_ADD_MEMBER, ROOM_REMOVE_MEMBER], "#h": [h]}],
+      filters: [
+        {
+          kinds: [...MESSAGE_KINDS, ROOM_ADD_MEMBER, ROOM_REMOVE_MEMBER, AGENT_STATE, AGENT_CONFIG],
+          "#h": [h],
+        },
+      ],
       onExhausted: () => {
         loadingEvents = false
       },
@@ -385,6 +400,12 @@
           <RoomItemAddMember {url} {event} />
         {:else if event.kind === ROOM_REMOVE_MEMBER}
           <RoomItemRemoveMember {url} {event} />
+        {:else if TASK_STATUS_KINDS.includes(event.kind)}
+          <StatusChange {event} />
+        {:else if event.kind === AGENT_STATE}
+          <AgentState {event} />
+        {:else if event.kind === AGENT_CONFIG}
+          <ConfigChange {event} />
         {:else}
           <div in:slide class:-mt-1={!showPubkey}>
             <RoomItem
