@@ -4,6 +4,7 @@
   import {splitAt} from "@welshman/lib"
   import {userProfile, shouldUnwrap} from "@welshman/app"
   import ChecklistMinimalistic from "@assets/icons/checklist-minimalistic.svg?dataurl"
+  import CpuBolt from "@assets/icons/cpu-bolt.svg?dataurl"
   import Tuning from "@assets/icons/tuning-2.svg?dataurl"
   import Widget from "@assets/icons/widget.svg?dataurl"
   import Compass from "@assets/icons/compass.svg?dataurl"
@@ -17,6 +18,7 @@
   import Divider from "@lib/components/Divider.svelte"
   import PrimaryNavItem from "@lib/components/PrimaryNavItem.svelte"
   import ChatEnable from "@app/components/ChatEnable.svelte"
+  import {agentPubkeySet} from "@app/snowclaw/agents"
   import MenuOtherSpaces from "@app/components/MenuOtherSpaces.svelte"
   import MenuSettings from "@app/components/MenuSettings.svelte"
   import PrimaryNavItemSpace from "@app/components/PrimaryNavItemSpace.svelte"
@@ -97,6 +99,11 @@
       <PrimaryNavItem title="Agent Config" href="/config" prefix="/config" class="tooltip-right">
         <ImageIcon alt="Agent Config" src={Tuning} size={8} />
       </PrimaryNavItem>
+      {#if $agentPubkeySet.size > 0}
+        <PrimaryNavItem title="Agents" href="/agents" prefix="/agents" class="tooltip-right">
+          <ImageIcon alt="Agents" src={CpuBolt} size={8} />
+        </PrimaryNavItem>
+      {/if}
       <PrimaryNavItem
         title="Messages"
         onclick={openChat}

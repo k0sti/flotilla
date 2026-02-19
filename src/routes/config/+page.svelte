@@ -5,17 +5,11 @@
   import Icon from "@lib/components/Icon.svelte"
   import PageBar from "@lib/components/PageBar.svelte"
   import PageContent from "@lib/components/PageContent.svelte"
+  import Profile from "@app/components/Profile.svelte"
   import AgentConfigPanel from "@app/components/snowclaw/AgentConfigPanel.svelte"
-  import GroupRespondConfig from "@app/components/snowclaw/GroupRespondConfig.svelte"
   import AccessControl from "@app/components/snowclaw/AccessControl.svelte"
   import EmergencyControls from "@app/components/snowclaw/EmergencyControls.svelte"
-  import {
-    agentInfos,
-    groupConfigs,
-    guardianPubkey,
-    initConfigStore,
-    isGuardian,
-  } from "@app/snowclaw/config"
+  import {agentInfos, guardianPubkey, initConfigStore, isGuardian} from "@app/snowclaw/config"
 
   initConfigStore()
 
@@ -42,7 +36,15 @@
 </PageBar>
 
 <PageContent class="flex flex-col gap-4 p-4 pt-4">
-  <!-- Agent info panels -->
+  <!-- Guardian info -->
+  {#if $guardianPubkey}
+    <div class="rounded-lg border border-base-300 bg-base-100 p-4" in:fly>
+      <h3 class="mb-3 text-sm font-semibold opacity-70">Guardian</h3>
+      <Profile pubkey={$guardianPubkey} showPubkey />
+    </div>
+  {/if}
+
+  <!-- Agent info panels (now includes room membership + respond modes) -->
   {#each $agentInfos as agent (agent.pubkey)}
     <div in:fly>
       <AgentConfigPanel {agent} />
@@ -55,30 +57,6 @@
       its status.
     </div>
   {/if}
-
-  <!-- Group respond mode config -->
-  <div class="rounded-lg border border-base-300 bg-base-100 p-4">
-    <h3 class="mb-3 font-bold">Group Respond Modes</h3>
-    {#if $groupConfigs.length > 0}
-      {#each $groupConfigs as config (config.groupId)}
-        <GroupRespondConfig {config} {readOnly} agentPubkey={$agentInfos[0]?.pubkey ?? ""} />
-      {/each}
-    {:else}
-      <p class="text-sm opacity-50">No group configurations found.</p>
-    {/if}
-
-    {#if !readOnly && $agentInfos.length > 0}
-      <!-- Show groups from agent state that don't have configs yet -->
-      {#each $agentInfos[0]?.groups ?? [] as groupId}
-        {#if !$groupConfigs.find(c => c.groupId === groupId)}
-          <GroupRespondConfig
-            config={{groupId, respondMode: "mention", contextHistory: "20"}}
-            {readOnly}
-            agentPubkey={$agentInfos[0]?.pubkey ?? ""} />
-        {/if}
-      {/each}
-    {/if}
-  </div>
 
   <!-- Access control -->
   <AccessControl {readOnly} />

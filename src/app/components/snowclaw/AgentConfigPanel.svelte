@@ -1,6 +1,9 @@
 <script lang="ts">
   import * as nip19 from "nostr-tools/nip19"
+  import {pubkey} from "@welshman/app"
   import type {AgentInfo} from "@app/snowclaw/config"
+  import {groupConfigs, guardianPubkey, isGuardian} from "@app/snowclaw/config"
+  import GroupRespondConfig from "@app/components/snowclaw/GroupRespondConfig.svelte"
 
   type Props = {
     agent: AgentInfo
@@ -18,6 +21,20 @@
   })
 
   const isOnline = $derived(agent.status === "online")
+  const readOnly = $derived(!isGuardian($pubkey ?? null, $guardianPubkey))
+
+  // Build per-room config: merge agent.groups with existing groupConfigs
+  const roomConfigs = $derived.by(() => {
+    const configMap = new Map($groupConfigs.map(c => [c.groupId, c]))
+    return agent.groups.map(
+      groupId =>
+        configMap.get(groupId) ?? {
+          groupId,
+          respondMode: "mention",
+          contextHistory: "20",
+        },
+    )
+  })
 </script>
 
 <div class="rounded-lg border border-base-300 bg-base-100 p-4">
@@ -46,13 +63,15 @@
         <span class="font-mono">{agent.version}</span>
       </div>
     {/if}
-    {#if agent.groups.length > 0}
-      <div>
-        <span class="opacity-50">Groups:</span>
-        {#each agent.groups as g}
-          <span class="badge badge-sm badge-ghost ml-1">#{g}</span>
-        {/each}
-      </div>
-    {/if}
   </div>
+
+  <!-- Room membership with respond mode config -->
+  {#if agent.groups.length > 0}
+    <div class="mt-4 border-t border-base-200 pt-3">
+      <h4 class="mb-2 text-sm font-semibold opacity-70">Rooms</h4>
+      {#each roomConfigs as config (config.groupId)}
+        <GroupRespondConfig {config} {readOnly} agentPubkey={agent.pubkey} />
+      {/each}
+    </div>
+  {/if}
 </div>
