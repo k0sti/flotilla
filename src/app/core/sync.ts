@@ -55,6 +55,7 @@ import {
   TASK_DEFINITION,
   AGENT_STATE,
   AGENT_CONFIG,
+  OWNER_CLAIMS,
   TASK_RUN_STATE,
 } from "@app/core/state"
 import {hasBlossomSupport} from "@app/core/commands"
@@ -275,7 +276,7 @@ const syncSpace = (url: string) => {
   pullAndListen({
     url,
     signal: controller.signal,
-    filters: [{kinds: [TASK_DEFINITION, AGENT_STATE, AGENT_CONFIG, TASK_RUN_STATE]}],
+    filters: [{kinds: [TASK_DEFINITION, AGENT_STATE, AGENT_CONFIG, TASK_RUN_STATE, OWNER_CLAIMS]}],
   })
 
   return () => controller.abort()

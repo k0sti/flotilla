@@ -53,7 +53,7 @@
       disabled={readOnly || saving}>
       <option value="mention">Mention</option>
       <option value="all">All</option>
-      <option value="guardian">Guardian Only</option>
+      <option value="owner">Owner Only</option>
       <option value="off">Off</option>
     </select>
   </div>

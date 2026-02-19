@@ -1,25 +1,24 @@
 <script lang="ts">
-  import {goto} from "$app/navigation"
-
   type Props = {
     name?: string
+    pubkey?: string
   }
 
-  const {name = "Agent"}: Props = $props()
-
-  const navigate = (e: MouseEvent) => {
-    e.stopPropagation()
-    e.preventDefault()
-    goto("/config")
-  }
+  const {name = "Agent", pubkey}: Props = $props()
 </script>
 
-<span
-  role="link"
-  tabindex="0"
-  class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-xs text-primary transition-colors hover:bg-primary/20"
-  onclick={navigate}
-  onkeydown={e => e.key === "Enter" && navigate(e as unknown as MouseEvent)}>
-  <span>🤖</span>
-  <span>{name}</span>
-</span>
+{#if pubkey}
+  <a
+    href="/agents/{pubkey}"
+    class="inline-flex items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-xs text-primary hover:bg-primary/20"
+    onclick={e => e.stopPropagation()}>
+    <span>🤖</span>
+    <span>{name}</span>
+  </a>
+{:else}
+  <span
+    class="inline-flex items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-xs text-primary">
+    <span>🤖</span>
+    <span>{name}</span>
+  </span>
+{/if}

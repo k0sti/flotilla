@@ -2,7 +2,7 @@
   import * as nip19 from "nostr-tools/nip19"
   import {pubkey} from "@welshman/app"
   import type {AgentInfo} from "@app/snowclaw/config"
-  import {groupConfigs, guardianPubkey, isGuardian} from "@app/snowclaw/config"
+  import {groupConfigs, ownerPubkey, isOwner} from "@app/snowclaw/config"
   import GroupRespondConfig from "@app/components/snowclaw/GroupRespondConfig.svelte"
 
   type Props = {
@@ -21,7 +21,7 @@
   })
 
   const isOnline = $derived(agent.status === "online")
-  const readOnly = $derived(!isGuardian($pubkey ?? null, $guardianPubkey))
+  const readOnly = $derived(!isOwner($pubkey ?? null, $ownerPubkey))
 
   // Build per-room config: merge agent.groups with existing groupConfigs
   const roomConfigs = $derived.by(() => {

@@ -98,7 +98,7 @@
             {$profileDisplay}
           </Button>
           {#if $agentPubkeySet.has(event.pubkey)}
-            <AgentBadge />
+            <AgentBadge pubkey={event.pubkey} />
           {/if}
           <span class="text-xs opacity-50">
             {#if formatTimestampAsDate(event.created_at) === today}

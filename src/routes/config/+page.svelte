@@ -9,12 +9,12 @@
   import AgentConfigPanel from "@app/components/snowclaw/AgentConfigPanel.svelte"
   import AccessControl from "@app/components/snowclaw/AccessControl.svelte"
   import EmergencyControls from "@app/components/snowclaw/EmergencyControls.svelte"
-  import {agentInfos, guardianPubkey, initConfigStore, isGuardian} from "@app/snowclaw/config"
+  import {agentInfos, ownerPubkey, initConfigStore, isOwner} from "@app/snowclaw/config"
 
   initConfigStore()
 
-  const isUserGuardian = $derived(isGuardian($pubkey ?? null, $guardianPubkey))
-  const readOnly = $derived(!isUserGuardian)
+  const isUserOwner = $derived(isOwner($pubkey ?? null, $ownerPubkey))
+  const readOnly = $derived(!isUserOwner)
 </script>
 
 <PageBar>
@@ -30,21 +30,21 @@
     {#if readOnly}
       <span class="badge badge-sm badge-warning">Read Only</span>
     {:else}
-      <span class="badge badge-sm badge-success">Guardian</span>
+      <span class="badge badge-sm badge-success">Owner</span>
     {/if}
   {/snippet}
 </PageBar>
 
 <PageContent class="flex flex-col gap-4 p-4 pt-4">
-  <!-- Guardian info -->
-  {#if $guardianPubkey}
+  <!-- Owner info -->
+  {#if $ownerPubkey}
     <div class="rounded-lg border border-base-300 bg-base-100 p-4" in:fly>
-      <h3 class="mb-3 text-sm font-semibold opacity-70">Guardian</h3>
-      <Profile pubkey={$guardianPubkey} showPubkey />
+      <h3 class="mb-3 text-sm font-semibold opacity-70">Owner</h3>
+      <Profile pubkey={$ownerPubkey} showPubkey />
     </div>
   {/if}
 
-  <!-- Agent info panels (now includes room membership + respond modes) -->
+  <!-- Agent info panels (includes room membership + respond modes) -->
   {#each $agentInfos as agent (agent.pubkey)}
     <div in:fly>
       <AgentConfigPanel {agent} />

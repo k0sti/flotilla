@@ -280,6 +280,8 @@ export const CONTENT_KINDS = [ZAP_GOAL, EVENT_TIME, THREAD, CLASSIFIED]
 // Snowclaw agent event kinds
 export const AGENT_ACTION = 1121
 export const AGENT_STATE = 31121
+export const AGENT_DEFINITION = 4199
+export const OWNER_CLAIMS = 14199
 export const TASK_DEFINITION = 1621
 export const TASK_STATUS_KINDS = [1630, 1631, 1632, 1633, 1634, 1635, 1636, 1637]
 export const TASK_RUN_STATE = 31923

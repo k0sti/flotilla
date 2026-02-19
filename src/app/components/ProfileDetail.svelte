@@ -34,6 +34,8 @@
   import {pushModal} from "@app/util/modal"
   import {pushToast} from "@app/util/toast"
   import {makeChatPath} from "@app/util/routes"
+  import {agentPubkeySet} from "@app/snowclaw/agents"
+  import {agentInfos, ownerPubkey} from "@app/snowclaw/config"
 
   export type Props = {
     pubkey: string
@@ -49,6 +51,9 @@
   const back = () => history.back()
 
   const chatPath = makeChatPath([pubkey])
+
+  const isAgent = $derived($agentPubkeySet.has(pubkey))
+  const agentInfo = $derived($agentInfos.find(a => a.pubkey === pubkey))
 
   const showInfo = () => pushModal(EventInfo, {url, event: $profile!.event})
 
@@ -126,6 +131,29 @@
         {/if}
       </div>
       <ProfileInfo {pubkey} {url} />
+      {#if isAgent}
+        <div class="flex flex-col gap-2">
+          <Link href="/agents/{pubkey}" class="btn btn-sm btn-ghost gap-1">
+            🤖 View Agent Profile
+          </Link>
+          {#if agentInfo?.groups.length}
+            <div>
+              <h3 class="mb-1 text-xs font-bold opacity-50">Rooms</h3>
+              <div class="flex flex-wrap gap-1">
+                {#each agentInfo.groups as group}
+                  <span class="badge badge-sm badge-ghost">#{group}</span>
+                {/each}
+              </div>
+            </div>
+          {/if}
+          {#if $ownerPubkey}
+            <div>
+              <h3 class="mb-1 text-xs font-bold opacity-50">Guardian</h3>
+              <Profile pubkey={$ownerPubkey} avatarSize={6} />
+            </div>
+          {/if}
+        </div>
+      {/if}
       <ProfileBadges {pubkey} {url} />
     </div>
   </ModalBody>
