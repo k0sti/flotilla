@@ -148,6 +148,8 @@ export const DEFAULT_MESSAGING_RELAYS = fromCsv(import.meta.env.VITE_DEFAULT_MES
 
 export const PLATFORM_RELAYS = fromCsv(import.meta.env.VITE_PLATFORM_RELAYS).map(normalizeRelayUrl)
 
+export const PLATFORM_DM_RELAY_ONLY = import.meta.env.VITE_PLATFORM_DM_RELAY_ONLY === "true"
+
 export const PLATFORM_URL = import.meta.env.VITE_PLATFORM_URL
 
 export const PLATFORM_TERMS = import.meta.env.VITE_PLATFORM_TERMS

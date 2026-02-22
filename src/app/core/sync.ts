@@ -57,6 +57,8 @@ import {
   AGENT_CONFIG,
   OWNER_CLAIMS,
   TASK_RUN_STATE,
+  PLATFORM_DM_RELAY_ONLY,
+  PLATFORM_RELAYS,
 } from "@app/core/state"
 import {hasBlossomSupport} from "@app/core/commands"
 
@@ -369,9 +371,13 @@ const syncDMs = () => {
 
       // If we have a pubkey, refresh our user's relay list then sync our subscriptions
       if ($pubkey && $shouldUnwrap) {
-        loadRelayList($pubkey)
-          .then(() => loadMessagingRelayList($pubkey))
-          .then($l => subscribeAll($pubkey, getRelayTagValues(getListTags($l))))
+        if (PLATFORM_DM_RELAY_ONLY && PLATFORM_RELAYS.length > 0) {
+          subscribeAll($pubkey, PLATFORM_RELAYS)
+        } else {
+          loadRelayList($pubkey)
+            .then(() => loadMessagingRelayList($pubkey))
+            .then($l => subscribeAll($pubkey, getRelayTagValues(getListTags($l))))
+        }
       }
 
       currentPubkey = $pubkey
@@ -384,7 +390,11 @@ const syncDMs = () => {
     const $shouldUnwrap = shouldUnwrap.get()
 
     if ($pubkey && $shouldUnwrap) {
-      subscribeAll($pubkey, getRelayTagValues(getListTags($userMessagingRelayList)))
+      if (PLATFORM_DM_RELAY_ONLY && PLATFORM_RELAYS.length > 0) {
+        subscribeAll($pubkey, PLATFORM_RELAYS)
+      } else {
+        subscribeAll($pubkey, getRelayTagValues(getListTags($userMessagingRelayList)))
+      }
     }
   })
 

@@ -26,11 +26,11 @@
   import {
     pubkey,
     tagPubkey,
-    sendWrapped,
     mergeThunks,
     loadMessagingRelayList,
     messagingRelayListsByPubkey,
   } from "@welshman/app"
+  import {sendWrapped} from "@app/core/dm"
   import Danger from "@assets/icons/danger-triangle.svg?dataurl"
   import Icon from "@lib/components/Icon.svelte"
   import Link from "@lib/components/Link.svelte"
