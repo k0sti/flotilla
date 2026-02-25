@@ -16,6 +16,7 @@
   import {pubkey, publishThunk, waitForThunkError, joinRoom, leaveRoom} from "@welshman/app"
   import {slide, fade, fly} from "@lib/transition"
   import InfoCircle from "@assets/icons/info-circle.svg?dataurl"
+  import CpuBolt from "@assets/icons/cpu-bolt.svg?dataurl"
   import ClockCircle from "@assets/icons/clock-circle.svg?dataurl"
   import Login2 from "@assets/icons/login-3.svg?dataurl"
   import AltArrowDown from "@assets/icons/alt-arrow-down.svg?dataurl"
@@ -36,7 +37,9 @@
   import StatusChange from "@app/components/snowclaw/StatusChange.svelte"
   import AgentState from "@app/components/snowclaw/AgentState.svelte"
   import ConfigChange from "@app/components/snowclaw/ConfigChange.svelte"
+  import AgentSidebar from "@app/components/snowclaw/AgentSidebar.svelte"
   import {TASK_STATUS_KINDS, AGENT_STATE, AGENT_CONFIG} from "@app/core/state"
+  import {showAgentSidebar, toggleAgentSidebar} from "@app/snowclaw/config"
   import RoomCompose from "@app/components/RoomCompose.svelte"
   import RoomComposeEdit from "@src/app/components/RoomComposeEdit.svelte"
   import RoomComposeParent from "@app/components/RoomComposeParent.svelte"
@@ -346,6 +349,12 @@
   {#snippet action()}
     <div class="row-2">
       <Button
+        class="btn btn-neutral btn-sm tooltip tooltip-left {$showAgentSidebar ? 'btn-active' : ''}"
+        data-tip="Agent sidebar"
+        onclick={toggleAgentSidebar}>
+        <Icon size={4} icon={CpuBolt} />
+      </Button>
+      <Button
         class="btn btn-neutral btn-sm tooltip tooltip-left"
         data-tip="Room information"
         onclick={showRoomDetail}>
@@ -356,78 +365,86 @@
   {/snippet}
 </PageBar>
 
-<PageContent bind:element onscroll={onScroll} class="flex flex-col-reverse pt-4">
-  <div bind:this={dynamicPadding}></div>
-  {#if $room.isPrivate && $membershipStatus !== MembershipStatus.Granted}
-    <div class="py-20">
-      <div class="card2 col-8 m-auto max-w-md items-center text-center">
-        <p class="opacity-75">You aren't currently a member of this room.</p>
-        {#if !$room.isClosed}
-          {#if $membershipStatus === MembershipStatus.Pending}
-            <Button class="btn btn-neutral btn-sm" disabled={leaving} onclick={leave}>
-              <Icon icon={ClockCircle} />
-              Access Pending
-            </Button>
+<div class="flex min-h-0 flex-1">
+  <PageContent bind:element onscroll={onScroll} class="flex flex-col-reverse pt-4">
+    <div bind:this={dynamicPadding}></div>
+    {#if $room.isPrivate && $membershipStatus !== MembershipStatus.Granted}
+      <div class="py-20">
+        <div class="card2 col-8 m-auto max-w-md items-center text-center">
+          <p class="opacity-75">You aren't currently a member of this room.</p>
+          {#if !$room.isClosed}
+            {#if $membershipStatus === MembershipStatus.Pending}
+              <Button class="btn btn-neutral btn-sm" disabled={leaving} onclick={leave}>
+                <Icon icon={ClockCircle} />
+                Access Pending
+              </Button>
+            {:else}
+              <Button class="btn btn-neutral btn-sm" disabled={joining} onclick={join}>
+                {#if joining}
+                  <span class="loading loading-spinner loading-sm"></span>
+                {:else}
+                  <Icon icon={Login2} />
+                {/if}
+                Join Room
+              </Button>
+            {/if}
+          {/if}
+        </div>
+      </div>
+    {:else}
+      {#each elements as { type, id, value, showPubkey } (id)}
+        {#if type === "new-messages"}
+          <div
+            {id}
+            class="flex items-center py-2 text-xs transition-colors"
+            class:opacity-0={showFixedNewMessages}>
+            <div class="h-px flex-grow bg-primary"></div>
+            <p class="rounded-full bg-primary px-2 py-1 text-primary-content">New Messages</p>
+            <div class="h-px flex-grow bg-primary"></div>
+          </div>
+        {:else if type === "date"}
+          <Divider>{value}</Divider>
+        {:else}
+          {@const event = $state.snapshot(value as TrustedEvent)}
+          {#if event.kind === ROOM_ADD_MEMBER}
+            <RoomItemAddMember {url} {event} />
+          {:else if event.kind === ROOM_REMOVE_MEMBER}
+            <RoomItemRemoveMember {url} {event} />
+          {:else if TASK_STATUS_KINDS.includes(event.kind)}
+            <StatusChange {event} />
+          {:else if event.kind === AGENT_STATE}
+            <AgentState {event} />
+          {:else if event.kind === AGENT_CONFIG}
+            <ConfigChange {event} />
           {:else}
-            <Button class="btn btn-neutral btn-sm" disabled={joining} onclick={join}>
-              {#if joining}
-                <span class="loading loading-spinner loading-sm"></span>
-              {:else}
-                <Icon icon={Login2} />
-              {/if}
-              Join Room
-            </Button>
+            <div in:slide class:-mt-1={!showPubkey}>
+              <RoomItem
+                {url}
+                {event}
+                {replyTo}
+                {showPubkey}
+                canEdit={canEditEvent}
+                onEdit={onEditEvent} />
+            </div>
           {/if}
         {/if}
-      </div>
-    </div>
-  {:else}
-    {#each elements as { type, id, value, showPubkey } (id)}
-      {#if type === "new-messages"}
-        <div
-          {id}
-          class="flex items-center py-2 text-xs transition-colors"
-          class:opacity-0={showFixedNewMessages}>
-          <div class="h-px flex-grow bg-primary"></div>
-          <p class="rounded-full bg-primary px-2 py-1 text-primary-content">New Messages</p>
-          <div class="h-px flex-grow bg-primary"></div>
-        </div>
-      {:else if type === "date"}
-        <Divider>{value}</Divider>
-      {:else}
-        {@const event = $state.snapshot(value as TrustedEvent)}
-        {#if event.kind === ROOM_ADD_MEMBER}
-          <RoomItemAddMember {url} {event} />
-        {:else if event.kind === ROOM_REMOVE_MEMBER}
-          <RoomItemRemoveMember {url} {event} />
-        {:else if TASK_STATUS_KINDS.includes(event.kind)}
-          <StatusChange {event} />
-        {:else if event.kind === AGENT_STATE}
-          <AgentState {event} />
-        {:else if event.kind === AGENT_CONFIG}
-          <ConfigChange {event} />
+      {/each}
+      <p class="flex h-10 items-center justify-center py-20">
+        {#if loadingEvents}
+          <Spinner loading={loadingEvents}>Looking for messages...</Spinner>
         {:else}
-          <div in:slide class:-mt-1={!showPubkey}>
-            <RoomItem
-              {url}
-              {event}
-              {replyTo}
-              {showPubkey}
-              canEdit={canEditEvent}
-              onEdit={onEditEvent} />
-          </div>
+          <Spinner>End of message history</Spinner>
         {/if}
-      {/if}
-    {/each}
-    <p class="flex h-10 items-center justify-center py-20">
-      {#if loadingEvents}
-        <Spinner loading={loadingEvents}>Looking for messages...</Spinner>
-      {:else}
-        <Spinner>End of message history</Spinner>
-      {/if}
-    </p>
+      </p>
+    {/if}
+  </PageContent>
+
+  {#if $showAgentSidebar}
+    <div class="hidden md:block">
+      <AgentSidebar groupId={h} />
+    </div>
   {/if}
-</PageContent>
+</div>
 
 <div class="chat__compose bg-base-200" bind:this={chatCompose}>
   {#if $room.isPrivate && $membershipStatus !== MembershipStatus.Granted}

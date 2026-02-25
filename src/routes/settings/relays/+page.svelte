@@ -19,9 +19,11 @@
   import RelayAdd from "@app/components/RelayAdd.svelte"
   import {pushModal} from "@app/util/modal"
   import {discoverRelays} from "@app/core/requests"
+  import {platformDmRelayOnly, PLATFORM_RELAYS} from "@app/core/state"
   import Globus from "@assets/icons/globus.svg?dataurl"
   import Inbox from "@assets/icons/inbox.svg?dataurl"
   import Mailbox from "@assets/icons/mailbox.svg?dataurl"
+  import ShieldKeyhole from "@assets/icons/shield-keyhole.svg?dataurl"
   import ForbiddenCircle from "@assets/icons/forbidden-circle.svg?dataurl"
   import CloseCircle from "@assets/icons/close-circle.svg?dataurl"
   import AddCircle from "@assets/icons/add-circle.svg?dataurl"
@@ -59,6 +61,30 @@
 </script>
 
 <div class="content column gap-4">
+  {#if PLATFORM_RELAYS.length > 0}
+    <div class="card2 bg-alt column gap-4 shadow-md p-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <Icon icon={ShieldKeyhole} />
+          <h2 class="text-xl">Platform DM Relay</h2>
+        </div>
+        <input
+          type="checkbox"
+          class="toggle toggle-primary"
+          checked={$platformDmRelayOnly}
+          onchange={() => platformDmRelayOnly.update(v => !v)} />
+      </div>
+      <p class="text-sm">
+        Send and receive all direct messages through the community relay only. When enabled, DMs
+        bypass your personal messaging relay list.
+      </p>
+      <div class="column gap-1">
+        {#each PLATFORM_RELAYS as url}
+          <RelayItem {url} />
+        {/each}
+      </div>
+    </div>
+  {/if}
   <Collapse class="card2 bg-alt column gap-4 shadow-md">
     {#snippet title()}
       <h2 class="flex items-center gap-3 text-xl">
@@ -124,39 +150,43 @@
       </Button>
     </div>
   </Collapse>
-  <Collapse class="card2 bg-alt column gap-4 shadow-md">
-    {#snippet title()}
-      <h2 class="flex items-center gap-3 text-xl">
-        <Icon icon={Mailbox} />
-        Messaging Relays
-      </h2>
-    {/snippet}
-    {#snippet description()}
-      <p class="text-sm">
-        These relays will be advertised on your profile as places you use to send and receive direct
-        messages. Be sure to select relays that will accept your messages and messages from people
-        you'd like to be in contact with.
-      </p>
-    {/snippet}
-    <div class="column gap-2">
-      {#each $messagingRelayUrls.sort() as url (url)}
-        <RelayItem {url}>
-          <Button
-            class="tooltip flex items-center"
-            data-tip="Stop using this relay"
-            onclick={() => removeMessagingRelay(url)}>
-            <Icon icon={CloseCircle} />
-          </Button>
-        </RelayItem>
-      {:else}
-        <p class="text-center text-sm">No relays found</p>
-      {/each}
-      <Button class="btn btn-primary mt-2" onclick={addMessagingRelays}>
-        <Icon icon={AddCircle} />
-        Add Relay
-      </Button>
-    </div>
-  </Collapse>
+  <div
+    class:opacity-50={$platformDmRelayOnly && PLATFORM_RELAYS.length > 0}
+    class:pointer-events-none={$platformDmRelayOnly && PLATFORM_RELAYS.length > 0}>
+    <Collapse class="card2 bg-alt column gap-4 shadow-md">
+      {#snippet title()}
+        <h2 class="flex items-center gap-3 text-xl">
+          <Icon icon={Mailbox} />
+          Messaging Relays
+        </h2>
+      {/snippet}
+      {#snippet description()}
+        <p class="text-sm">
+          These relays will be advertised on your profile as places you use to send and receive
+          direct messages. Be sure to select relays that will accept your messages and messages from
+          people you'd like to be in contact with.
+        </p>
+      {/snippet}
+      <div class="column gap-2">
+        {#each $messagingRelayUrls.sort() as url (url)}
+          <RelayItem {url}>
+            <Button
+              class="tooltip flex items-center"
+              data-tip="Stop using this relay"
+              onclick={() => removeMessagingRelay(url)}>
+              <Icon icon={CloseCircle} />
+            </Button>
+          </RelayItem>
+        {:else}
+          <p class="text-center text-sm">No relays found</p>
+        {/each}
+        <Button class="btn btn-primary mt-2" onclick={addMessagingRelays}>
+          <Icon icon={AddCircle} />
+          Add Relay
+        </Button>
+      </div>
+    </Collapse>
+  </div>
   <Collapse class="card2 bg-alt column gap-4 shadow-md">
     {#snippet title()}
       <h2 class="flex items-center gap-3 text-xl">

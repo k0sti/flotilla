@@ -148,7 +148,22 @@ export const DEFAULT_MESSAGING_RELAYS = fromCsv(import.meta.env.VITE_DEFAULT_MES
 
 export const PLATFORM_RELAYS = fromCsv(import.meta.env.VITE_PLATFORM_RELAYS).map(normalizeRelayUrl)
 
-export const PLATFORM_DM_RELAY_ONLY = import.meta.env.VITE_PLATFORM_DM_RELAY_ONLY === "true"
+export const PLATFORM_DM_RELAY_ONLY_DEFAULT = import.meta.env.VITE_PLATFORM_DM_RELAY_ONLY === "true"
+
+export const platformDmRelayOnly = (() => {
+  const stored =
+    typeof localStorage !== "undefined" ? localStorage.getItem("platformDmRelayOnly") : null
+  const initial = stored !== null ? stored === "true" : PLATFORM_DM_RELAY_ONLY_DEFAULT
+  const store = writable(initial)
+
+  store.subscribe(value => {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem("platformDmRelayOnly", String(value))
+    }
+  })
+
+  return store
+})()
 
 export const PLATFORM_URL = import.meta.env.VITE_PLATFORM_URL
 

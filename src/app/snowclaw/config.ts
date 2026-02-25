@@ -141,6 +141,17 @@ export function isOwner(currentPubkey: string | null, owner: string): boolean {
   return currentPubkey === owner
 }
 
+// Agent sidebar toggle (persisted in localStorage)
+const SIDEBAR_KEY = "snowclaw:agent-sidebar"
+const savedSidebar = typeof localStorage !== "undefined" ? localStorage.getItem(SIDEBAR_KEY) : null
+export const showAgentSidebar = writable<boolean>(savedSidebar === "true")
+showAgentSidebar.subscribe(v => {
+  if (typeof localStorage !== "undefined") localStorage.setItem(SIDEBAR_KEY, String(v))
+})
+export function toggleAgentSidebar() {
+  showAgentSidebar.update(v => !v)
+}
+
 // Backwards compat alias
 export const guardianPubkey = ownerPubkey
 export const isGuardian = isOwner
