@@ -365,88 +365,93 @@
   {/snippet}
 </PageBar>
 
-<div class="flex min-h-0 flex-1">
-  <PageContent bind:element onscroll={onScroll} class="flex flex-col-reverse pt-4">
-    <div bind:this={dynamicPadding}></div>
-    {#if $room.isPrivate && $membershipStatus !== MembershipStatus.Granted}
-      <div class="py-20">
-        <div class="card2 col-8 m-auto max-w-md items-center text-center">
-          <p class="opacity-75">You aren't currently a member of this room.</p>
-          {#if !$room.isClosed}
-            {#if $membershipStatus === MembershipStatus.Pending}
-              <Button class="btn btn-neutral btn-sm" disabled={leaving} onclick={leave}>
-                <Icon icon={ClockCircle} />
-                Access Pending
-              </Button>
-            {:else}
-              <Button class="btn btn-neutral btn-sm" disabled={joining} onclick={join}>
-                {#if joining}
-                  <span class="loading loading-spinner loading-sm"></span>
-                {:else}
-                  <Icon icon={Login2} />
-                {/if}
-                Join Room
-              </Button>
-            {/if}
-          {/if}
-        </div>
-      </div>
-    {:else}
-      {#each elements as { type, id, value, showPubkey } (id)}
-        {#if type === "new-messages"}
-          <div
-            {id}
-            class="flex items-center py-2 text-xs transition-colors"
-            class:opacity-0={showFixedNewMessages}>
-            <div class="h-px flex-grow bg-primary"></div>
-            <p class="rounded-full bg-primary px-2 py-1 text-primary-content">New Messages</p>
-            <div class="h-px flex-grow bg-primary"></div>
-          </div>
-        {:else if type === "date"}
-          <Divider>{value}</Divider>
-        {:else}
-          {@const event = $state.snapshot(value as TrustedEvent)}
-          {#if event.kind === ROOM_ADD_MEMBER}
-            <RoomItemAddMember {url} {event} />
-          {:else if event.kind === ROOM_REMOVE_MEMBER}
-            <RoomItemRemoveMember {url} {event} />
-          {:else if TASK_STATUS_KINDS.includes(event.kind)}
-            <StatusChange {event} />
-          {:else if event.kind === AGENT_STATE}
-            <AgentState {event} />
-          {:else if event.kind === AGENT_CONFIG}
-            <ConfigChange {event} />
+<PageContent
+  bind:element
+  onscroll={onScroll}
+  class="flex flex-col-reverse pt-4"
+  style={$showAgentSidebar ? "right: 18rem" : ""}>
+  <div bind:this={dynamicPadding}></div>
+  {#if $room.isPrivate && $membershipStatus !== MembershipStatus.Granted}
+    <div class="py-20">
+      <div class="card2 col-8 m-auto max-w-md items-center text-center">
+        <p class="opacity-75">You aren't currently a member of this room.</p>
+        {#if !$room.isClosed}
+          {#if $membershipStatus === MembershipStatus.Pending}
+            <Button class="btn btn-neutral btn-sm" disabled={leaving} onclick={leave}>
+              <Icon icon={ClockCircle} />
+              Access Pending
+            </Button>
           {:else}
-            <div in:slide class:-mt-1={!showPubkey}>
-              <RoomItem
-                {url}
-                {event}
-                {replyTo}
-                {showPubkey}
-                canEdit={canEditEvent}
-                onEdit={onEditEvent} />
-            </div>
+            <Button class="btn btn-neutral btn-sm" disabled={joining} onclick={join}>
+              {#if joining}
+                <span class="loading loading-spinner loading-sm"></span>
+              {:else}
+                <Icon icon={Login2} />
+              {/if}
+              Join Room
+            </Button>
           {/if}
         {/if}
-      {/each}
-      <p class="flex h-10 items-center justify-center py-20">
-        {#if loadingEvents}
-          <Spinner loading={loadingEvents}>Looking for messages...</Spinner>
-        {:else}
-          <Spinner>End of message history</Spinner>
-        {/if}
-      </p>
-    {/if}
-  </PageContent>
-
-  {#if $showAgentSidebar}
-    <div class="hidden md:block">
-      <AgentSidebar groupId={h} />
+      </div>
     </div>
+  {:else}
+    {#each elements as { type, id, value, showPubkey } (id)}
+      {#if type === "new-messages"}
+        <div
+          {id}
+          class="flex items-center py-2 text-xs transition-colors"
+          class:opacity-0={showFixedNewMessages}>
+          <div class="h-px flex-grow bg-primary"></div>
+          <p class="rounded-full bg-primary px-2 py-1 text-primary-content">New Messages</p>
+          <div class="h-px flex-grow bg-primary"></div>
+        </div>
+      {:else if type === "date"}
+        <Divider>{value}</Divider>
+      {:else}
+        {@const event = $state.snapshot(value as TrustedEvent)}
+        {#if event.kind === ROOM_ADD_MEMBER}
+          <RoomItemAddMember {url} {event} />
+        {:else if event.kind === ROOM_REMOVE_MEMBER}
+          <RoomItemRemoveMember {url} {event} />
+        {:else if TASK_STATUS_KINDS.includes(event.kind)}
+          <StatusChange {event} />
+        {:else if event.kind === AGENT_STATE}
+          <AgentState {event} />
+        {:else if event.kind === AGENT_CONFIG}
+          <ConfigChange {event} />
+        {:else}
+          <div in:slide class:-mt-1={!showPubkey}>
+            <RoomItem
+              {url}
+              {event}
+              {replyTo}
+              {showPubkey}
+              canEdit={canEditEvent}
+              onEdit={onEditEvent} />
+          </div>
+        {/if}
+      {/if}
+    {/each}
+    <p class="flex h-10 items-center justify-center py-20">
+      {#if loadingEvents}
+        <Spinner loading={loadingEvents}>Looking for messages...</Spinner>
+      {:else}
+        <Spinner>End of message history</Spinner>
+      {/if}
+    </p>
   {/if}
-</div>
+</PageContent>
 
-<div class="chat__compose bg-base-200" bind:this={chatCompose}>
+{#if $showAgentSidebar}
+  <div class="hidden md:block">
+    <AgentSidebar groupId={h} />
+  </div>
+{/if}
+
+<div
+  class="chat__compose bg-base-200"
+  bind:this={chatCompose}
+  style={$showAgentSidebar ? "right: 18rem" : ""}>
   {#if $room.isPrivate && $membershipStatus !== MembershipStatus.Granted}
     <!-- pass -->
   {:else if $room.isRestricted && $membershipStatus !== MembershipStatus.Granted}

@@ -71,7 +71,7 @@
 </script>
 
 <div
-  class="flex h-full w-72 flex-shrink-0 flex-col overflow-y-auto border-l border-base-200 bg-base-100"
+  class="fixed right-0 top-0 z-feature h-full w-72 flex-col overflow-y-auto border-l border-base-200 bg-base-100 pt-[calc(var(--sait)+3rem)]"
   transition:slide={{axis: "x", duration: 200}}>
   <!-- Agents Section -->
   <div class="px-2 pt-3">
