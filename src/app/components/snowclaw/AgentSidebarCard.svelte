@@ -62,7 +62,7 @@
   <div class="min-w-0 flex-1">
     <div class="flex items-center gap-1">
       <span class="truncate text-sm font-medium">{name}</span>
-      <AgentBadge size="xs" />
+      <AgentBadge />
     </div>
     <div class="flex flex-wrap gap-x-2 text-xs opacity-60">
       {#if model}
