@@ -1,11 +1,11 @@
 <script lang="ts">
   import {onMount, onDestroy} from "svelte"
   import {writable} from "svelte/store"
-  import {sortBy} from "@welshman/lib"
+  import {now, parseJson, sortBy} from "@welshman/lib"
   import type {TrustedEvent} from "@welshman/util"
-  import {repository} from "@welshman/app"
+  import {displayProfileByPubkey, repository} from "@welshman/app"
   import {slide} from "@lib/transition"
-  import {AGENT_STATE, AGENT_ACTION} from "@app/core/state"
+  import {AGENT_STATE, AGENT_ACTION, AGENT_CONFIG} from "@app/core/state"
   import {tasks, type TaskData} from "@app/snowclaw/tasks"
   import AgentSidebarCard from "./AgentSidebarCard.svelte"
   import AgentSidebarTaskCard from "./AgentSidebarTaskCard.svelte"
@@ -22,6 +22,25 @@
 
   const agentEvents = writable<TrustedEvent[]>([])
   const actionEvents = writable<TrustedEvent[]>([])
+  const configEvents = writable<TrustedEvent[]>([])
+
+  function timeAgo(ts: number): string {
+    const diff = now() - ts
+    if (diff < 60) return "now"
+    if (diff < 3600) return `${Math.floor(diff / 60)}m`
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h`
+    return `${Math.floor(diff / 86400)}d`
+  }
+
+  function configSummary(event: TrustedEvent): string {
+    const content = parseJson(event.content)
+    if (content) {
+      return Object.entries(content)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(", ")
+    }
+    return event.content?.slice(0, 80) ?? ""
+  }
 
   function updateStores() {
     // Agent state events — dedupe by pubkey, keep latest
@@ -43,6 +62,10 @@
     // Action events for this group
     const actions = repository.query([{kinds: [AGENT_ACTION], "#h": [groupId]}])
     actionEvents.set(sortBy((e: TrustedEvent) => -e.created_at, actions))
+
+    // Config change events for this group
+    const configs = repository.query([{kinds: [AGENT_CONFIG], "#h": [groupId]}])
+    configEvents.set(sortBy((e: TrustedEvent) => -e.created_at, configs).slice(0, 10))
   }
 
   // Active tasks — non-terminal
@@ -59,6 +82,8 @@
   function openAgentConfig(event: TrustedEvent) {
     pushModal(AgentConfigPanel, {pubkey: event.pubkey})
   }
+
+  let configExpanded = $state(false)
 
   onMount(() => {
     updateStores()
@@ -109,5 +134,39 @@
   <!-- Recent Actions Section -->
   <div class="px-2 pb-3">
     <AgentSidebarActions events={$actionEvents} />
+  </div>
+
+  <!-- Divider -->
+  <div class="mx-4 my-2 border-t border-base-200"></div>
+
+  <!-- Config Changes Section -->
+  <div class="px-2 pb-3">
+    <button
+      class="flex w-full items-center justify-between px-2 py-1 text-xs font-semibold uppercase tracking-wider opacity-50 hover:opacity-80"
+      onclick={() => (configExpanded = !configExpanded)}>
+      <span>Config Changes</span>
+      {#if $configEvents.length > 0}
+        <span class="badge badge-ghost badge-xs">{$configEvents.length}</span>
+      {/if}
+    </button>
+
+    {#if configExpanded}
+      <div class="space-y-0.5">
+        {#each $configEvents as event (event.id)}
+          <div class="rounded px-2 py-1 text-xs hover:bg-base-200">
+            <div class="flex items-center gap-2">
+              <span class="flex-shrink-0 opacity-50">⚙️</span>
+              <span class="min-w-0 flex-1 truncate">{displayProfileByPubkey(event.pubkey)}</span>
+              <span class="flex-shrink-0 opacity-40">{timeAgo(event.created_at)}</span>
+            </div>
+            {#if configSummary(event)}
+              <div class="mt-0.5 truncate pl-6 font-mono opacity-60">{configSummary(event)}</div>
+            {/if}
+          </div>
+        {:else}
+          <div class="px-2 py-1 text-xs opacity-30">No config changes</div>
+        {/each}
+      </div>
+    {/if}
   </div>
 </div>

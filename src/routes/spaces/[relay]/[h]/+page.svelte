@@ -36,9 +36,8 @@
   import RoomItemRemoveMember from "@src/app/components/RoomItemRemoveMember.svelte"
   import StatusChange from "@app/components/snowclaw/StatusChange.svelte"
   import AgentState from "@app/components/snowclaw/AgentState.svelte"
-  import ConfigChange from "@app/components/snowclaw/ConfigChange.svelte"
   import AgentSidebar from "@app/components/snowclaw/AgentSidebar.svelte"
-  import {TASK_STATUS_KINDS, AGENT_STATE, AGENT_CONFIG} from "@app/core/state"
+  import {TASK_STATUS_KINDS, AGENT_STATE} from "@app/core/state"
   import {showAgentSidebar, toggleAgentSidebar} from "@app/snowclaw/config"
   import RoomCompose from "@app/components/RoomCompose.svelte"
   import RoomComposeEdit from "@src/app/components/RoomComposeEdit.svelte"
@@ -249,13 +248,9 @@
           showPubkey:
             previousPubkey !== event.pubkey ||
             event.created_at - previousCreatedAt > int(3, MINUTE) ||
-            [
-              ROOM_ADD_MEMBER,
-              ROOM_REMOVE_MEMBER,
-              ...TASK_STATUS_KINDS,
-              AGENT_STATE,
-              AGENT_CONFIG,
-            ].includes(previousKind!),
+            [ROOM_ADD_MEMBER, ROOM_REMOVE_MEMBER, ...TASK_STATUS_KINDS, AGENT_STATE].includes(
+              previousKind!,
+            ),
         })
 
         previousDate = date
@@ -281,7 +276,7 @@
       element: element!,
       filters: [
         {
-          kinds: [...MESSAGE_KINDS, ROOM_ADD_MEMBER, ROOM_REMOVE_MEMBER, AGENT_STATE, AGENT_CONFIG],
+          kinds: [...MESSAGE_KINDS, ROOM_ADD_MEMBER, ROOM_REMOVE_MEMBER, AGENT_STATE],
           "#h": [h],
         },
       ],
@@ -417,8 +412,6 @@
           <StatusChange {event} />
         {:else if event.kind === AGENT_STATE}
           <AgentState {event} />
-        {:else if event.kind === AGENT_CONFIG}
-          <ConfigChange {event} />
         {:else}
           <div in:slide class:-mt-1={!showPubkey}>
             <RoomItem
