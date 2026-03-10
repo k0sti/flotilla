@@ -14,28 +14,28 @@ build:
 
 # Build and deploy (restart static server)
 deploy: build
-    sudo systemctl restart flotilla-snowclaw
+    sudo systemctl restart flotilla
     @echo "✅ Flotilla deployed and restarted"
     @sleep 2
-    @systemctl status flotilla-snowclaw-snowclaw --no-pager | head -15
+    @systemctl status flotilla --no-pager | head -15
 
 # Restart service only
 restart:
-    sudo systemctl restart flotilla-snowclaw
+    sudo systemctl restart flotilla
 
 # Show service status and recent logs
 status:
-    @systemctl status flotilla-snowclaw-snowclaw --no-pager | head -15
+    @systemctl status flotilla --no-pager | head -15
     @echo "---"
-    @journalctl -u flotilla-snowclaw --no-pager -n 20
+    @journalctl -u flotilla --no-pager -n 20
 
 # Follow live logs
 logs:
-    journalctl -u flotilla-snowclaw -f
+    journalctl -u flotilla -f
 
 # Stop service
 stop:
-    sudo systemctl stop flotilla-snowclaw
+    sudo systemctl stop flotilla
 
 # Type check
 check:
